@@ -2,10 +2,11 @@ import { findNextScheduleOccurrence, validateScheduleCronExpression } from "@mis
 
 import type { StringComboboxOption } from "../forms/string-combobox-options.js";
 
-const BrowserTimezoneOptions = Intl.supportedValuesOf("timeZone").map((timezone) => ({
-  label: timezone,
-  value: timezone,
-}));
+// UTC is a valid schedule timezone even when Intl omits it from the browser's list.
+const ScheduleTimezoneOptions = Array.from(
+  new Set(["UTC", ...Intl.supportedValuesOf("timeZone")]),
+  (timezone) => ({ label: timezone, value: timezone }),
+);
 
 const MonthFieldLabels = new Map([
   ["1", "January"],
@@ -73,9 +74,9 @@ export function createTimezoneOptions(
   if (
     persistedTimezone === null ||
     persistedTimezone.trim().length === 0 ||
-    BrowserTimezoneOptions.some((option) => option.value === persistedTimezone)
+    ScheduleTimezoneOptions.some((option) => option.value === persistedTimezone)
   ) {
-    return BrowserTimezoneOptions;
+    return ScheduleTimezoneOptions;
   }
 
   return [
@@ -83,7 +84,7 @@ export function createTimezoneOptions(
       label: persistedTimezone,
       value: persistedTimezone,
     },
-    ...BrowserTimezoneOptions,
+    ...ScheduleTimezoneOptions,
   ];
 }
 

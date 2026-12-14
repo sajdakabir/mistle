@@ -99,6 +99,16 @@ describe("schedule presentation", () => {
     ).toBe("Next refresh: 2026-04-28 09:00 Asia/Singapore.");
   });
 
+  it.each([null, "Asia/Singapore", "UTC"])(
+    "offers UTC exactly once with persisted timezone %s",
+    (persistedTimezone) => {
+      const options = createTimezoneOptions(persistedTimezone);
+      expect(options.filter((option) => option.value === "UTC")).toEqual([
+        { label: "UTC", value: "UTC" },
+      ]);
+    },
+  );
+
   it("keeps persisted timezone values selectable when the browser list does not include them", () => {
     expect(createTimezoneOptions("Custom/Zone")[0]).toEqual({
       label: "Custom/Zone",
